@@ -1,4 +1,3 @@
-using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Nickvision.Desktop.Application;
 using System;
@@ -56,7 +55,7 @@ public interface IVpnService
 /// Uses PIA's own command-line tool piactl, which runs on this computer and contacts nothing on the internet.
 /// Without PIA, the computer's own network information shows whether any VPN adapter is up.
 /// </summary>
-public class VpnService : BackgroundService, IVpnService
+public class VpnService : IVpnService, IDisposable
 {
     /// <summary>Only contacted when you press Test VPN. Mullvad's checker: no account, no tracking.</summary>
     public const string TestAddress = "https://am.i.mullvad.net/json";
@@ -65,6 +64,8 @@ public class VpnService : BackgroundService, IVpnService
     private readonly ILogger<VpnService> _logger;
     private readonly IConfigurationService _configurationService;
     private readonly IYtdlpExecutableService _ytdlp;
+    private readonly Timer _timer;
+    private int _busy;
 
     public event EventHandler? Changed;
 
@@ -81,25 +82,33 @@ public class VpnService : BackgroundService, IVpnService
         _ytdlp = ytdlp;
         State = VpnState.Unknown;
         Source = string.Empty;
+        // A plain timer (not a hosted service), so checking never holds up closing UniFetcher
+        _timer = new Timer(_ => _ = TickAsync(), null, TimeSpan.FromSeconds(2), Interval);
     }
 
-    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    public void Dispose()
     {
-        while (!stoppingToken.IsCancellationRequested)
+        _timer.Dispose();
+        GC.SuppressFinalize(this);
+    }
+
+    private async Task TickAsync()
+    {
+        if (Interlocked.Exchange(ref _busy, 1) == 1)
         {
-            try
-            {
-                await RefreshAsync(stoppingToken);
-                await Task.Delay(Interval, stoppingToken);
-            }
-            catch (OperationCanceledException)
-            {
-                return;
-            }
-            catch (Exception e)
-            {
-                _logger.LogWarning($"VPN check failed: {e.Message}");
-            }
+            return;
+        }
+        try
+        {
+            await RefreshAsync();
+        }
+        catch (Exception e)
+        {
+            _logger.LogWarning($"VPN check failed: {e.Message}");
+        }
+        finally
+        {
+            Interlocked.Exchange(ref _busy, 0);
         }
     }
 

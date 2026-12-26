@@ -50,9 +50,7 @@ public static class HostApplicationBuilderExtensions
             builder.Services.AddSingleton<IThumbnailService, ThumbnailService>();
             builder.Services.AddSingleton<IToolUpdateService, ToolUpdateService>();
             builder.Services.AddSingleton<IQueueGuardService, QueueGuardService>();
-            builder.Services.AddSingleton<VpnService>();
-            builder.Services.AddSingleton<IVpnService>(sp => sp.GetRequiredService<VpnService>());
-            builder.Services.AddHostedService(sp => sp.GetRequiredService<VpnService>());
+            builder.Services.AddSingleton<IVpnService, VpnService>();
             builder.Services.AddSingleton<IFirefoxProfileService, FirefoxProfileService>();
             builder.Services.AddSingleton<ISiteSessionService, SiteSessionService>();
             builder.Services.AddSingleton<IYtdlpExecutableService, YtdlpExecutableService>();
