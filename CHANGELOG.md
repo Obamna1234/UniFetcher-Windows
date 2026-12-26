@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+### Keyring fixes
+- The Keyring's add, edit and delete screens now open inside the Keyring window, with a working **Back** button. Before, going back could leave a loading screen and then nothing.
+- The Keyring explains in one line that it's optional, what it's for, and that UniFetcher never types passwords into websites.
+- Back from Settings always returns to your downloads (or the start page).
+
 ### Faster lookups, installer and settings fixes
 - "Discovering media" no longer waits for an ffmpeg update. Before a lookup only yt-dlp is checked (at most every 6 hours, 30-second limit); ffmpeg updates in the background.
 - A failed yt-dlp/ffmpeg update (e.g. antivirus locking the new file) is no longer retried before every lookup. Each attempt uses a fresh temporary folder and waits a little if a file is still being scanned.

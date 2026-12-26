@@ -393,8 +393,11 @@ public sealed partial class MainWindow : Window
 
     private void TitleBar_BackRequested(TitleBar sender, object args)
     {
+        // Back from Settings: return to the downloads list if there are downloads, otherwise the start page
+        // (the view's own "previous page" could point back at Settings itself, which looked like nothing happened)
         TitleBar.IsBackButtonVisible = false;
-        ViewStack.SelectedIndex = ViewStack.PreviousSelectedIndex;
+        FrameCustom.Content = null;
+        ViewStack.SelectedIndex = _downloadRows.Count > 0 ? (int)Pages.Downloads : (int)Pages.Home;
     }
 
     private async void Controller_DownloadAdded(object? sender, DownloadAddedEventArgs e)
