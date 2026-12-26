@@ -160,12 +160,18 @@
                             </community:SettingsCard>
 
                             <community:SettingsCard x:Name="RowTempFolder">
+                                <community:SettingsCard.Resources>
+                                    <!-- Put the folder and buttons under the text when the window is narrow, instead of squeezing the text -->
+                                    <x:Double x:Key="SettingsCardWrapThreshold">1000</x:Double>
+                                    <x:Double x:Key="SettingsCardWrapNoIconThreshold">900</x:Double>
+                                </community:SettingsCard.Resources>
+
                                 <community:SettingsCard.HeaderIcon>
                                     <FontIcon FontFamily="{StaticResource SymbolThemeFontFamily}" Glyph="&#xE8B7;"/>
                                 </community:SettingsCard.HeaderIcon>
 
                                 <StackPanel Orientation="Horizontal" Spacing="6">
-                                    <TextBlock x:Name="LblTempFolder" VerticalAlignment="Center" MaxWidth="320" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock x:Name="LblTempFolder" VerticalAlignment="Center" MaxWidth="280" TextTrimming="CharacterEllipsis"/>
                                     <Button x:Name="BtnChooseTempFolder" Click="ChooseTempFolder"/>
                                     <Button x:Name="BtnResetTempFolder" Click="ResetTempFolder"/>
                                 </StackPanel>

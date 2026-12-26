@@ -26,13 +26,13 @@ A plain-language guide. Sections marked *(coming soon)* describe features still 
 2. Under the newest release, open **Assets** and download **`UniFetcher-<version>-Setup-x64.exe`**.
    - Only pick `-arm64` if your PC has an ARM processor (rare; e.g. Surface Pro X, Snapdragon laptops).
 3. Open the downloaded file. If you see a blue "Windows protected your PC" box, see the next section.
-4. Click through the installer. UniFetcher appears in the Start menu. It installs just for your Windows account (in `%LOCALAPPDATA%\Programs\UniFetcher`), so it doesn't ask for administrator rights, and you never need "Run as administrator".
+4. Click through the installer. On **Select Destination Location** you can pick another drive if C: is short of space (e.g. `D:\UniFetcher`); yt-dlp/ffmpeg updates are kept there too. The default is `%LOCALAPPDATA%\Programs\UniFetcher`. It installs just for your Windows account, so it doesn't ask for administrator rights, and you never need "Run as administrator". (Settings and history stay small and live in `%APPDATA%\UniFetcher`.)
 
 **Installed an early test build that asked for administrator rights?** Remove it first: **Start → Settings → Apps → Installed apps**, find **UniFetcher**, **⋯ → Uninstall**. Your settings and history are kept.
 
 **If UniFetcher doesn't open:**
 - Starting it while it's already open just brings its window to the front.
-- If an earlier copy got stuck in the background, UniFetcher asks whether to close it. Click **Yes**.
+- If an earlier copy got stuck in the background, UniFetcher tells you how to end it in Task Manager.
 - If it still won't open: press **Ctrl+Shift+Esc** (Task Manager), look for **UniFetcher** under **Processes** (or on the **Details** tab as `UniFetcher.exe`), select it, click **End task**, then start UniFetcher again.
 - If something stops it from starting, a message tells you, and the details are saved in `%LOCALAPPDATA%\UniFetcher\crash.log` (type that into the File Explorer address bar). Send that file's text with your bug report.
 
@@ -58,6 +58,8 @@ UniFetcher isn't code-signed (that needs a paid certificate), and every test bui
 3. Then in Malwarebytes: **Detections → select it → Restore**, and add the UniFetcher folder (`%LOCALAPPDATA%\Programs\UniFetcher`) under **Settings → Allow List**.
 4. You can also report the false positive to Malwarebytes (forums.malwarebytes.com → False Positives).
 
+**AVG / Avast "CyberCapture: This needs a closer look"** on `UniFetcher-…-Setup-x64.tmp`: that `.tmp` is the installer unpacking itself. AVG holds new unsigned programs until its lab checks them (usually a few hours). Either wait for AVG's verdict, or choose **More options → Open anyway** and let the scan finish, or use the portable zip. Never pick "Move to Quarantine" for a file you downloaded from your own repository.
+
 **"Setup: Unable to execute file in the temporary directory … Error 5: Access is denied"** while installing means your antivirus was still scanning (or blocked) the installer. Wait for the scan to finish, then run the installer again. If it keeps happening, allow the installer in your antivirus first, or use the portable zip.
 
 What UniFetcher does, so you know what's normal: it downloads yt-dlp/ffmpeg updates from their official GitHub pages and runs them, opens its own Firefox profile when a site needs a session, and saves settings in `%APPDATA%\UniFetcher`. It doesn't register itself with your browsers unless you switch on **Settings → Downloader → Browser extension connection**.
@@ -66,6 +68,7 @@ What UniFetcher does, so you know what's normal: it downloads yt-dlp/ffmpeg upda
 
 - New downloads go to **Downloads\UniFetcher** unless you pick another folder.
 - To change it: paste a link, click **Next**, and on the next page click the folder button next to **Save folder**. UniFetcher remembers that folder for the next downloads.
+- **Settings → Downloads → Temporary files folder** is different: it's only where *unfinished* downloads wait. Leave it on the default unless that drive is nearly full.
 - **File → Show Downloads Folder** opens that folder.
 - **File → Show Last Download** (Ctrl+L) opens File Explorer with your newest finished file selected, like OBS's "Show Recordings".
 - **View → History** lists everything you've downloaded, with buttons to open each file or its folder.

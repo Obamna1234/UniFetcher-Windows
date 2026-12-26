@@ -1,6 +1,13 @@
 # Changelog
 
 ## Unreleased
+### Faster lookups, installer and settings fixes
+- "Discovering media" no longer waits for an ffmpeg update. Before a lookup only yt-dlp is checked (at most every 6 hours, 30-second limit); ffmpeg updates in the background.
+- A failed yt-dlp/ffmpeg update (e.g. antivirus locking the new file) is no longer retried before every lookup. Each attempt uses a fresh temporary folder and waits a little if a file is still being scanned.
+- App updates are checked on UniFetcher-Windows Releases (it was wrongly asking the Android repository).
+- The installer always asks where to install, so you can use a drive other than C:. yt-dlp/ffmpeg updates are kept in that folder too. Install and uninstall only remove UniFetcher's own folders. "Quick Launch shortcut" (old Windows) is now "Start menu shortcut".
+- Settings → Downloads → Temporary files folder no longer squashes its text into a thin column in small windows, and explains it's not where videos are saved.
+
 ### Fixed: downloads failing with "Something else went wrong"
 - The Smart quality rule used a format filter yt-dlp doesn't accept, so every Smart-quality download stopped before starting (YouTube included). The rule now uses yt-dlp's own resolution sorting (best up to 1080p, portrait videos too).
 - Copy diagnostic now includes the real error line (tracebacks and "error:" lines) and always the last lines of the log.

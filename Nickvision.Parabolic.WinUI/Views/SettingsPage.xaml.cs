@@ -73,7 +73,7 @@ public sealed partial class SettingsPage : Page
         RowFreeSpaceLimit.Description = _translationService._("Downloads pause before the download drive (and temporary files folder) gets fuller than this");
         CmbFreeSpaceLimit.ItemsSource = _controller.FreeSpaceLimits.ToBindableSelectonItems();
         RowTempFolder.Header = _translationService._("Temporary files folder");
-        RowTempFolder.Description = _translationService._("Where unfinished downloads are kept until they're done. Default: next to the finished video, on the same drive. Choose another folder only if that drive is short of space; moving finished videos to another drive takes longer.");
+        RowTempFolder.Description = _translationService._("Only for unfinished downloads (not where videos are saved; you pick that when adding a download). Leave it on the default unless that drive is short of space.");
         BtnChooseTempFolder.Content = _translationService._("Choose…");
         BtnResetTempFolder.Content = _translationService._("Use default");
         RowSubfolderPerSite.Header = _translationService._("Subfolder per site");
@@ -361,6 +361,7 @@ public sealed partial class SettingsPage : Page
     private void UpdateTempFolderLabel()
     {
         LblTempFolder.Text = string.IsNullOrEmpty(_controller.TempFolder) ? _translationService._("Same folder as the download") : _controller.TempFolder;
+        ToolTipService.SetToolTip(LblTempFolder, LblTempFolder.Text);
         BtnResetTempFolder.IsEnabled = !string.IsNullOrEmpty(_controller.TempFolder);
     }
 
