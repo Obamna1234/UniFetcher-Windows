@@ -3,6 +3,9 @@ using Microsoft.Extensions.Hosting;
 using Nickvision.Desktop.Application;
 using Nickvision.Desktop.Filesystem;
 using Nickvision.Desktop.Helpers;
+using Nickvision.Desktop.Network;
+using Nickvision.Desktop.Notifications;
+using Nickvision.Desktop.System;
 using Nickvision.Parabolic.Shared.Controllers;
 using Nickvision.Parabolic.Shared.Services;
 using System;
@@ -33,9 +36,9 @@ public static class HostApplicationBuilderExtensions
             builder.ConfigureNickvision(args, appInfo.IsPortable ? "app.log" : Path.Combine(UserDirectories.LocalData, appInfo.Name, "app.log"));
             // App updates come from this repository's Releases (spec section 2). Registered after ConfigureNickvision so it
             // replaces the library's default, which guessed the repository from the app name (Obamna1234/UniFetcher = the Android app).
-            builder.Services.AddSingleton<Nickvision.Desktop.Network.IUpdaterService>(sp => new Nickvision.Desktop.Network.UpdaterService(
-                sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<Nickvision.Desktop.Network.UpdaterService>>(), "Obamna1234", "UniFetcher-Windows",
-                sp.GetRequiredService<System.Net.Http.IHttpClientFactory>().CreateClient()));
+            builder.Services.AddSingleton<IUpdaterService>(sp => new UpdaterService(
+                sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<UpdaterService>>(), "Obamna1234", "UniFetcher-Windows",
+                sp.GetRequiredService<global::System.Net.Http.IHttpClientFactory>().CreateClient(string.Empty)));
             builder.Services.AddSingleton<IEventsService, EventsService>();
             builder.Services.AddSingleton<IDenoExecutableService, DenoExecutableService>();
             builder.Services.AddSingleton<IDiscoveryService, DiscoveryService>();
