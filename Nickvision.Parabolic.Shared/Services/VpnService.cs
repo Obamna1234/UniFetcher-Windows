@@ -63,7 +63,8 @@ public class VpnService : IVpnService, IDisposable
 
     private readonly ILogger<VpnService> _logger;
     private readonly IConfigurationService _configurationService;
-    private readonly IYtdlpExecutableService _ytdlp;
+    // Looked up only when Test VPN is pressed: asking for it up front would create a loop (yt-dlp → queue guard → VPN)
+    private readonly IServiceProvider _services;
     private readonly Timer _timer;
     private int _busy;
 
@@ -75,11 +76,11 @@ public class VpnService : IVpnService, IDisposable
 
     public bool ShouldPauseDownloads => _configurationService.Get("PauseWithoutVpn", false) && State == VpnState.Off;
 
-    public VpnService(ILogger<VpnService> logger, IConfigurationService configurationService, IYtdlpExecutableService ytdlp)
+    public VpnService(ILogger<VpnService> logger, IConfigurationService configurationService, IServiceProvider services)
     {
         _logger = logger;
         _configurationService = configurationService;
-        _ytdlp = ytdlp;
+        _services = services;
         State = VpnState.Unknown;
         Source = string.Empty;
         // A plain timer (not a hosted service), so checking never holds up closing UniFetcher
@@ -189,7 +190,8 @@ public class VpnService : IVpnService, IDisposable
         string answer;
         try
         {
-            await RunAsync(_ytdlp.ExecutablePath ?? "yt-dlp", ["--ignore-config", "--no-cache-dir", "--no-part", "--no-mtime", "--no-warnings", "--quiet", "-o", file, TestAddress], TimeSpan.FromSeconds(40), cancellationToken);
+            var ytdlp = (IYtdlpExecutableService)_services.GetService(typeof(IYtdlpExecutableService))!;
+            await RunAsync(ytdlp.ExecutablePath ?? "yt-dlp", ["--ignore-config", "--no-cache-dir", "--no-part", "--no-mtime", "--no-warnings", "--quiet", "-o", file, TestAddress], TimeSpan.FromSeconds(40), cancellationToken);
             answer = File.Exists(file) && new FileInfo(file).Length < 64 * 1024 ? await File.ReadAllTextAsync(file, cancellationToken) : string.Empty;
         }
         finally
