@@ -79,6 +79,7 @@ jobs:
           function Show-Logs {
             Annotate "crash.log" (Get-Content (Join-Path $data "crash.log") -ErrorAction SilentlyContinue)
             Annotate "app.log (errors)" (Get-Content (Join-Path $data "app.log") -ErrorAction SilentlyContinue | Select-String -Pattern "fail|crit|error|exception|   at " | ForEach-Object { $_.Line })
+            Annotate "app.log (last lines)" (Get-Content (Join-Path $data "app.log") -ErrorAction SilentlyContinue | Select-Object -Last 25 | ForEach-Object { $_ -replace '^\S+\s+', '' })
             Annotate "Windows events" (Get-WinEvent -FilterHashtable @{LogName='Application'; StartTime=(Get-Date).AddMinutes(-10)} -ErrorAction SilentlyContinue | Where-Object { $_.ProviderName -in 'Application Error','.NET Runtime' } | Select-Object -First 3 | ForEach-Object { $_.Message -split "`r?`n" })
             foreach ($f in "app.log", "crash.log") {
               $p = Join-Path $data $f
