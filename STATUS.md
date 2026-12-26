@@ -15,6 +15,17 @@ Base project: **Parabolic** by Nickvision (MIT, C# / WinUI 3, .NET 10). Internal
 | 6 | Bulk import (paste, file, drag-and-drop, send all tabs, end report) | Done (build passing) |
 | 7 | Organising downloads, incognito, discreet notifications, clear history | Done (build passing) |
 
+## Now (Dec 2026)
+Done and passing: v5 bugs 2–3 (Keyring Back/explanation), v5 F (VPN indicator, pause without VPN, Test VPN).
+
+Owner's decisions (26 Dec 2026):
+- **Make Linux and macOS versions** (overrides v7's "not planned"). Plan: a cross-platform window (Avalonia UI) on top of the existing `Nickvision.Parabolic.Shared` code, which already builds on Linux/macOS. Builds and tests on GitHub's Linux and macOS machines; releases as AppImage/.tar.gz (Linux) and .dmg (macOS). Unsigned at first (macOS will warn; HOW_TO explains "Open anyway").
+- **Add Download window**: keep it inside the main window (it already moves with it). No separate window.
+- **Instagram/Facebook photos**: add them (photo-only posts and photos in carousels).
+- **VPN indicator**: yes (done).
+
+Next, in order: photos from Instagram/Facebook → Linux/macOS stage 1 (Avalonia app: add link, queue, settings basics, CI builds + start-up test on Linux and macOS) → remaining v5 items (A playlists/seasons, C uBlock, D file safety, E sidebar, G user agent) → v7/v8.
+
 ## Decisions so far
 - GitHub Actions in `.github/workflows` are pinned to exact commit SHAs (tag in a comment), so a moved or hijacked tag can't change what the build or release runs. To update one, look up the new tag's commit and replace the SHA. (October 2026 security review from the Sevbify project; nothing else needed changing: tool updates are checksum-verified, the extension is off by default, and the native host only accepts http(s) links from UniFetcher's own extension over a current-user-only pipe.)
 - Bundled programs come only from official GitHub releases: yt-dlp (yt-dlp/yt-dlp), ffmpeg (yt-dlp/FFmpeg-Builds), deno (denoland/deno, needed by yt-dlp for YouTube).
