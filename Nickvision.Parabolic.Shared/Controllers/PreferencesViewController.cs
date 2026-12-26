@@ -40,8 +40,9 @@ public class PreferencesViewController
     public IReadOnlyList<SelectionItem<NotificationMode>> NotificationModes { get; }
     public IReadOnlyList<SelectionItem<int>> FreeSpaceLimits { get; }
 
-    public PreferencesViewController(IConfigurationService configurationService, ITranslationService translationService, IToolUpdateService toolUpdateService, ISiteSessionService sessions, IFirefoxProfileService profile, IHistoryService historyService, IDownloadRegistryService registry, IBulkImportService bulkImportService)
+    public PreferencesViewController(IConfigurationService configurationService, ITranslationService translationService, IToolUpdateService toolUpdateService, ISiteSessionService sessions, IFirefoxProfileService profile, IHistoryService historyService, IDownloadRegistryService registry, IBulkImportService bulkImportService, IVpnService vpn)
     {
+        _vpn = vpn;
         _configurationService = configurationService;
         _translationService = translationService;
         _toolUpdateService = toolUpdateService;
@@ -523,6 +524,35 @@ public class PreferencesViewController
     public async Task<bool> OpenProfileAsync() => await _profile.OpenWindowAsync();
 
     // ---- UniFetcher: organising and privacy ----
+    private readonly IVpnService _vpn;
+
+    /// <summary>Settings → Downloader: pause downloads while the VPN isn't connected (off by default).</summary>
+    public bool PauseWithoutVpn
+    {
+        get => _configurationService.Get("PauseWithoutVpn", false);
+        set => _configurationService.Set("PauseWithoutVpn", value);
+    }
+
+    /// <summary>Settings → Downloader → Test VPN, as one plain sentence.</summary>
+    public async Task<string> TestVpnAsync()
+    {
+        var r = await _vpn.TestAsync();
+        if (!r.Ok)
+        {
+            return _translationService._(r.Error);
+        }
+        var seen = string.IsNullOrEmpty(r.SeenCountry) ? r.SeenIp : $"{r.SeenIp} ({r.SeenCountry})";
+        var pia = string.IsNullOrEmpty(r.PiaIp) ? string.Empty : "\n" + _translationService._("PIA's VPN address: {0}", r.PiaIp);
+        var verdict = r.ThroughVpn switch
+        {
+            true => _translationService._("Downloads are going through the VPN."),
+            false when !string.IsNullOrEmpty(r.PiaIp) => _translationService._("Downloads are NOT going through the VPN. Check PIA's split tunnel settings."),
+            false => _translationService._("No VPN is connected, so downloads use your normal internet connection."),
+            _ => _translationService._("A VPN is connected. If the address above is your VPN's, downloads go through it.")
+        };
+        return _translationService._("Sites see downloads coming from: {0}", seen) + pia + "\n" + verdict;
+    }
+
     public bool SubfolderPerSite
     {
         get => _configurationService.SubfolderPerSite;

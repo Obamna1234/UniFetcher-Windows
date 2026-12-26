@@ -130,6 +130,13 @@ public sealed partial class SettingsPage : Page
         TglLimitSpeed.OnContent = _translationService._("On");
         TglLimitSpeed.OffContent = _translationService._("Off");
         RowSpeedLimit.Header = _translationService._("Speed Limit");
+        RowPauseWithoutVpn.Header = _translationService._("Pause downloads when the VPN isn't connected");
+        RowPauseWithoutVpn.Description = _translationService._("Downloads wait while the VPN is off and carry on when it reconnects. Uses Private Internet Access if installed, otherwise any VPN connection on this computer.");
+        TglPauseWithoutVpn.OnContent = _translationService._("On");
+        TglPauseWithoutVpn.OffContent = _translationService._("Off");
+        RowTestVpn.Header = _translationService._("Test VPN");
+        RowTestVpn.Description = _translationService._("Checks which internet address sites see when UniFetcher downloads. Asks am.i.mullvad.net once, only when you press the button.");
+        BtnTestVpn.Content = _translationService._("Test VPN");
         RowProxyUrl.Header = _translationService._("Proxy URL");
         TxtProxyUrl.PlaceholderText = _translationService._("Enter proxy url here");
         RowCookiesFile.Header = _translationService._("Cookies from File");
@@ -223,6 +230,7 @@ public sealed partial class SettingsPage : Page
         TglOverwriteFiles.IsOn = _controller.OverwriteExistingFiles;
         TglIncludeMediaId.IsOn = _controller.IncludeMediaIdInTitle;
         TglSubfolderPerSite.IsOn = _controller.SubfolderPerSite;
+        TglPauseWithoutVpn.IsOn = _controller.PauseWithoutVpn;
         UpdateTempFolderLabel();
         TglSkipAlreadyDownloaded.IsOn = _controller.SkipAlreadyDownloaded;
         TglBrowserExtension.IsOn = _controller.BrowserExtensionEnabled;
@@ -542,6 +550,7 @@ public sealed partial class SettingsPage : Page
         _controller.HistoryLength = (CmbHistoryLength.SelectedItem as BindableSelectionItem)!.ToSelectionItem<HistoryLength>()!;
         _controller.MaxNumberOfActiveDownloads = (int)NumActiveDownloads.Value;
         _controller.SubfolderPerSite = TglSubfolderPerSite.IsOn;
+        _controller.PauseWithoutVpn = TglPauseWithoutVpn.IsOn;
         _controller.SkipAlreadyDownloaded = TglSkipAlreadyDownloaded.IsOn;
         _controller.BrowserExtensionEnabled = TglBrowserExtension.IsOn;
         _controller.FreeSpaceLimit = (CmbFreeSpaceLimit.SelectedItem as BindableSelectionItem)!.ToSelectionItem<int>()!;
@@ -574,5 +583,25 @@ public sealed partial class SettingsPage : Page
         _controller.EmbedChapters = TglEmbedChapters.IsOn;
         _controller.EmbedSubtitles = TglEmbedSubtitles.IsOn;
         _controller.PostprocessingThreads = (int)NumFfmpegThreads.Value;
+    }
+
+    private async void TestVpn(object sender, RoutedEventArgs e)
+    {
+        BtnTestVpn.IsEnabled = false;
+        RingTestVpn.IsActive = true;
+        RowTestVpn.Description = _translationService._("Testing…");
+        try
+        {
+            RowTestVpn.Description = await _controller.TestVpnAsync();
+        }
+        catch (Exception ex)
+        {
+            RowTestVpn.Description = ex.Message;
+        }
+        finally
+        {
+            RingTestVpn.IsActive = false;
+            BtnTestVpn.IsEnabled = true;
+        }
     }
 }

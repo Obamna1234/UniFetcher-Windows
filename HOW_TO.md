@@ -189,6 +189,12 @@ Each link ends up as one of:
 - If the VPN reconnects or PIA's kill switch blocks the internet for a moment, UniFetcher pauses the queue and carries on when the connection is back. Those downloads aren't counted as failed.
 - If a site keeps refusing you or showing "verify you are human" checks, it may be blocking VPN traffic. Switch PIA to another server and press Retry.
 
+
+### VPN indicator, pausing and testing
+- The title bar shows **VPN: Connected** (green) or **VPN: Off** (red). With Private Internet Access installed, UniFetcher asks PIA's own `piactl` tool, which runs on your PC and contacts nothing. Without PIA, it checks whether any VPN connection is active.
+- **Settings → Downloader → Pause downloads when the VPN isn't connected** (off by default): while the VPN is off, new downloads wait and running ones are paused. They carry on by themselves when it reconnects.
+- **Settings → Downloader → Test VPN** checks which internet address sites see when UniFetcher downloads (it asks `am.i.mullvad.net` once, through yt-dlp, only when you press it). If it says downloads are NOT going through the VPN, open PIA → Settings → Split Tunnel and make sure UniFetcher, yt-dlp and ffmpeg aren't set to bypass the VPN.
+
 ## Downloading to an external hard drive
 
 1. In UniFetcher, open **Settings** and set the download folder to a folder on your external drive.

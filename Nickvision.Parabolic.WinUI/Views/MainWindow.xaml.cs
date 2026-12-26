@@ -35,6 +35,8 @@ public sealed partial class MainWindow : Window
     private readonly AppInfo _appInfo;
     private readonly ITranslationService _translationService;
     private readonly Dictionary<int, DownloadRow> _downloadRows;
+    /// <summary>Downloads UniFetcher paused because the VPN went off; resumed when it's back (not ones you paused yourself).</summary>
+    private readonly HashSet<int> _pausedForVpn = [];
     private RoutedEventHandler? _notificationClickHandler;
     // Only one dialog can be open at a time; links arriving from the extension wait their turn
     private readonly System.Threading.SemaphoreSlim _dialogGate = new System.Threading.SemaphoreSlim(1, 1);
@@ -83,6 +85,7 @@ public sealed partial class MainWindow : Window
         eventsService.DownloadRetired += (sender, e) => DispatcherQueue.TryEnqueue(() => Controller_DownloadRetired(sender, e));
         _controller.LinksFromExtension += (sender, e) => DispatcherQueue.TryEnqueue(async () => await Controller_LinksFromExtensionAsync(e));
         _controller.ActionNeededChanged += (_, _) => DispatcherQueue.TryEnqueue(UpdateDownloadsList);
+        _controller.VpnChanged += (_, _) => DispatcherQueue.TryEnqueue(UpdateVpn);
         _controller.ShowWindowRequested += (_, _) => DispatcherQueue.TryEnqueue(() =>
         {
             if (AppWindow.Presenter is OverlappedPresenter presenter && presenter.State == OverlappedPresenterState.Minimized)
@@ -111,6 +114,8 @@ public sealed partial class MainWindow : Window
         MenuBulkImport.Text = _translationService._("Bulk Import…");
         MenuExit.Text = _translationService._("Exit");
         MenuShowDownloads.Text = _translationService._("Show Downloads Folder");
+        LblVpn.Text = _controller.VpnLabel;
+        LblVpnDetails.Text = _controller.VpnDetails;
         MenuShowLast.Text = _translationService._("Show Last Download");
         MenuEdit.Title = _translationService._("Edit");
         MenuKeyring.Text = _translationService._("Keyring");
@@ -391,6 +396,36 @@ public sealed partial class MainWindow : Window
         }
     }
 
+    /// <summary>Updates the VPN indicator, and pauses/resumes running downloads if "Pause downloads when the VPN isn't connected" is on.</summary>
+    private void UpdateVpn()
+    {
+        LblVpn.Text = _controller.VpnLabel;
+        LblVpnDetails.Text = _controller.VpnDetails;
+        DotVpn.Fill = new Microsoft.UI.Xaml.Media.SolidColorBrush(_controller.VpnConnected ? Microsoft.UI.Colors.MediumSeaGreen : Microsoft.UI.Colors.OrangeRed);
+        if (_controller.VpnShouldPauseDownloads)
+        {
+            foreach (var (id, row) in _downloadRows)
+            {
+                if (row.Status == DownloadStatus.Running && _controller.PauseDownload(id))
+                {
+                    row.TriggerPausedState();
+                    _pausedForVpn.Add(id);
+                }
+            }
+        }
+        else if (_pausedForVpn.Count > 0)
+        {
+            foreach (var id in _pausedForVpn)
+            {
+                if (_downloadRows.TryGetValue(id, out var row) && row.Status == DownloadStatus.Paused && _controller.ResumeDownload(id))
+                {
+                    row.TriggerResumedState();
+                }
+            }
+            _pausedForVpn.Clear();
+        }
+    }
+
     private void TitleBar_BackRequested(TitleBar sender, object args)
     {
         // Back from Settings: return to the downloads list if there are downloads, otherwise the start page
@@ -468,6 +503,7 @@ public sealed partial class MainWindow : Window
 
     private void DownloadRow_ResumeRequested(object? sender, int id)
     {
+        _pausedForVpn.Remove(id);
         if (_controller.ResumeDownload(id) && _downloadRows.TryGetValue(id, out var row))
         {
             row.TriggerResumedState();

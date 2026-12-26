@@ -355,6 +355,30 @@
                                SpinButtonPlacementMode="Inline" ValueChanged="Num_ValueChanged"/>
                             </community:SettingsCard>
 
+                            <!-- UniFetcher: VPN (spec v5 F) -->
+                            <community:SettingsCard x:Name="RowPauseWithoutVpn">
+                                <community:SettingsCard.HeaderIcon>
+                                    <FontIcon FontFamily="{StaticResource SymbolThemeFontFamily}" Glyph="&#xE72E;"/>
+                                </community:SettingsCard.HeaderIcon>
+
+                                <ToggleSwitch x:Name="TglPauseWithoutVpn" Toggled="Tgl_Toggled"/>
+                            </community:SettingsCard>
+
+                            <community:SettingsCard x:Name="RowTestVpn">
+                                <community:SettingsCard.Resources>
+                                    <x:Double x:Key="SettingsCardWrapThreshold">900</x:Double>
+                                </community:SettingsCard.Resources>
+
+                                <community:SettingsCard.HeaderIcon>
+                                    <FontIcon FontFamily="{StaticResource SymbolThemeFontFamily}" Glyph="&#xE774;"/>
+                                </community:SettingsCard.HeaderIcon>
+
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <ProgressRing x:Name="RingTestVpn" Width="20" Height="20" IsActive="False"/>
+                                    <Button x:Name="BtnTestVpn" Click="TestVpn"/>
+                                </StackPanel>
+                            </community:SettingsCard>
+
                             <community:SettingsCard x:Name="RowProxyUrl">
                                 <community:SettingsCard.HeaderIcon>
                                     <FontIcon FontFamily="{StaticResource SymbolThemeFontFamily}" Glyph="&#xE71B;"/>

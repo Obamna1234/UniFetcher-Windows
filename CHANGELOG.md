@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+### VPN indicator (PIA)
+- The title bar shows **VPN: Connected / Off**, using PIA's `piactl` when installed, otherwise the PC's own network information.
+- New setting (off by default): **Pause downloads when the VPN isn't connected**. Queued downloads wait and running ones pause, then resume when the VPN reconnects.
+- **Test VPN** button: asks am.i.mullvad.net through yt-dlp (only when pressed) and says whether downloads go through the VPN.
+
 ### Keyring fixes
 - The Keyring's add, edit and delete screens now open inside the Keyring window, with a working **Back** button. Before, going back could leave a loading screen and then nothing.
 - The Keyring explains in one line that it's optional, what it's for, and that UniFetcher never types passwords into websites.
