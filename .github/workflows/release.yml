@@ -4,8 +4,9 @@ name: Release
 on:
   push:
     tags: [ "v*" ]
+# Builds only read the code; only the publish job may write (and it waits for the "release" environment).
 permissions:
-  contents: write
+  contents: read
 env:
   PROJECT_NAME: Nickvision.Parabolic.WinUI
 jobs:
@@ -31,9 +32,11 @@ jobs:
           submodules: recursive
       - name: "Read version from tag"
         shell: pwsh
+        env:
+          TAG_NAME: ${{ github.ref_name }}   # passed as data, never pasted into the script
         run: |
-          $v = "${{ github.ref_name }}".TrimStart("v")
-          if ($v -notmatch '^\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$') { throw "Tag must look like v1.2.3 (got ${{ github.ref_name }})" }
+          $v = $env:TAG_NAME.TrimStart("v")
+          if ($v -notmatch '^\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$') { throw "Tag must look like v1.2.3 (got $env:TAG_NAME)" }
           echo "VERSION=$v" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
       - uses: msys2/setup-msys2@ec48f7c5447b3140e2b088413ae3a55687bccb6e  # v2
         id: msys2
@@ -69,6 +72,9 @@ jobs:
     name: "Publish GitHub Release"
     needs: build
     runs-on: ubuntu-latest
+    environment: release   # add yourself under Required reviewers to approve each release
+    permissions:
+      contents: write
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
@@ -80,6 +86,7 @@ jobs:
       - name: "Create or fill in the release"
         run: |
           ls -l dist
+          (cd dist && sha256sum * > ../SHA256SUMS.txt) && mv SHA256SUMS.txt dist/
           tag="${GITHUB_REF_NAME}"
           if gh release view "$tag" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             # The release was made on the website (Draft a new release): add the files to it
